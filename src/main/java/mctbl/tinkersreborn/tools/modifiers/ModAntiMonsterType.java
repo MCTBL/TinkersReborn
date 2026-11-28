@@ -2,32 +2,28 @@ package mctbl.tinkersreborn.tools.modifiers;
 
 import java.util.List;
 
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.EnumCreatureAttribute;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-
 import com.google.common.collect.ImmutableList;
 
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierNBT;
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierTrait;
 import mctbl.tinkersreborn.tools.TinkersRebornModifiers;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
-import mctbl.tinkersreborn.util.ToolTags;
 import mctbl.tinkersreborn.util.ToolTagsHelper;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureAttribute;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 
 public class ModAntiMonsterType extends ModifierTrait {
 
     protected final EnumCreatureAttribute creatureType;
 
     private final float dmgPerItem;
-    private final int countPerLevel;
 
     public ModAntiMonsterType(String identifier, int color, int maxLevel, int countPerLevel,
         EnumCreatureAttribute type) {
         super(identifier, color, maxLevel, countPerLevel);
         this.creatureType = type;
-        this.countPerLevel = countPerLevel;
 
         dmgPerItem = 7f / countPerLevel;
     }
@@ -59,36 +55,15 @@ public class ModAntiMonsterType extends ModifierTrait {
         }
 
         if (intArray != null && intArray.length == 3) {
-            setAntiProgress(tool, intArray[0]);
+            this.generalSetProgress(tool, intArray[0]);
         }
     }
 
-    public void setAntiProgress(ItemStack tool, int progress) {
+    @Override
+    protected void generalSetProgress(ItemStack tool, int progress) {
         // convert by ratio
         progress = (int) ((progress * 1.0F / 240) * maxLevel * countPerLevel);
-
-        final NBTTagCompound root = ToolTagsHelper.getTagSafe(tool);
-        final NBTTagCompound modifierTag = ToolTagsHelper.getModifierTag(root, identifier);
-        final ModifierNBT.IntegerNBT data = ModifierNBT.readInteger(modifierTag);
-
-        final int level = (progress - 1) / countPerLevel + 1;
-        final int max = level * countPerLevel;
-
-        data.identifier = identifier;
-        data.type = ToolTags.TYPEMODIFIERS;
-        data.color = color;
-        data.current = progress;
-        data.level = level;
-        data.max = max;
-        data.extraInfo = data.calcInfo();
-        data.write(modifierTag);
-
-        ToolTagsHelper.getModifiersTagList(root)
-            .appendTag(modifierTag);
-
-        ToolTagsHelper.setUsedModifiers(tool, ToolTagsHelper.getUsedModifiers(tool) + level);
-
-        applyEffect(root, modifierTag);
+        super.generalSetProgress(tool, progress);
     }
 
     @Override

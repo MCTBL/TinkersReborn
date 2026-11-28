@@ -21,6 +21,7 @@ import mctbl.tinkersreborn.util.ToolTagsHelper;
 public class ModifierTrait extends AbstractTrait implements IModifierDisplay {
 
     protected final int maxLevel;
+    protected final int countPerLevel;
 
     public ModifierTrait(String identifier, int color) {
         this(identifier, color, 0, 0);
@@ -33,6 +34,7 @@ public class ModifierTrait extends AbstractTrait implements IModifierDisplay {
         TinkersRebornRegistry.addModifierAndTrait(this);
 
         this.maxLevel = maxLevel;
+        this.countPerLevel = countPerLevel;
         this.aspects.clear();
 
         if (maxLevel > 0 && countPerLevel > 0) {
@@ -88,6 +90,31 @@ public class ModifierTrait extends AbstractTrait implements IModifierDisplay {
         }
 
         return builder.build();
+    }
+
+    protected void generalSetProgress(ItemStack tool, int progress) {
+        final NBTTagCompound root = ToolTagsHelper.getTagSafe(tool);
+        final NBTTagCompound modifierTag = ToolTagsHelper.getModifierTag(root, identifier);
+        final ModifierNBT.IntegerNBT data = ModifierNBT.readInteger(modifierTag);
+
+        final int level = (progress - 1) / countPerLevel + 1;
+        final int max = level * countPerLevel;
+
+        data.identifier = identifier;
+        data.type = ToolTags.TYPEMODIFIERS;
+        data.color = color;
+        data.current = progress;
+        data.level = level;
+        data.max = max;
+        data.extraInfo = data.calcInfo();
+        data.write(modifierTag);
+
+        ToolTagsHelper.getModifiersTagList(root)
+            .appendTag(modifierTag);
+
+        ToolTagsHelper.setUsedModifiers(tool, ToolTagsHelper.getUsedModifiers(tool) + level);
+
+        applyEffect(root, modifierTag);
     }
 
     public ModifierNBT.IntegerNBT getData(ItemStack tool) {

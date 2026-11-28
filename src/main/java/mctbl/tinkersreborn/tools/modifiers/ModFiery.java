@@ -2,11 +2,6 @@ package mctbl.tinkersreborn.tools.modifiers;
 
 import java.util.List;
 
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EntityDamageSource;
-
 import com.google.common.collect.ImmutableList;
 
 import mctbl.tinkersreborn.TinkersReborn;
@@ -15,6 +10,11 @@ import mctbl.tinkersreborn.library.tools.modifiers.ModifierNBT;
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierTrait;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 import mctbl.tinkersreborn.util.ToolTagsHelper;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EntityDamageSource;
+import net.minecraft.util.MathHelper;
 
 public class ModFiery extends ModifierTrait {
 
@@ -48,8 +48,23 @@ public class ModFiery extends ModifierTrait {
         }
     }
 
+    @Override
+    public void convertTConstractNBT(ItemStack tool, NBTTagCompound tcToolNBTCompound) {
+        final int[] intArray = tcToolNBTCompound.getIntArray("Blaze");
+        if (intArray.length == 3) {
+            this.generalSetProgress(tool, intArray[0]);
+        }
+    }
+
+    @Override
+    protected void generalSetProgress(ItemStack tool, int progress) {
+        // convert by ratio
+        progress = MathHelper.clamp_int(progress, 0, maxLevel * countPerLevel);
+        super.generalSetProgress(tool, progress);
+    }
+
     private float getFireDamage(ModifierNBT.IntegerNBT data) {
-        return (float) data.current / 15f;
+        return data.current / 15f;
     }
 
     private int getFireDuration(ModifierNBT.IntegerNBT data) {

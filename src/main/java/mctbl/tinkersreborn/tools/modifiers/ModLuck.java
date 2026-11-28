@@ -145,7 +145,7 @@ public class ModLuck extends ModifierTrait {
         }
     }
 
-    public void setLuckProgress(ItemStack tool, int progress) {
+    private void setLuckProgress(ItemStack tool, int progress) {
         // convert by ratio
         progress = (int) ((progress * 1.0F / 450) * aspect.getMaxForLevel(maxLevel));
 
