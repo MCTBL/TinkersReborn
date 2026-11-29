@@ -42,7 +42,7 @@ public class ModNecrotic extends ModifierTrait {
             final NBTTagCompound root = ToolTagsHelper.getTagSafe(tool);
             final NBTTagCompound modifierTag = ToolTagsHelper.getModifierTag(root, identifier);
             final ModifierNBT data = ModifierNBT.readTag(modifierTag);
-            final int ticPistonLevel = tcToolNBTCompound.getInteger("Necrotic");
+            final int ticPistonLevel = Math.min(this.maxLevel, tcToolNBTCompound.getInteger("Necrotic"));
 
             data.identifier = identifier;
             data.type = ToolTags.TYPEMODIFIERS;
