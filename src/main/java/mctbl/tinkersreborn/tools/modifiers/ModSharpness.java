@@ -1,23 +1,18 @@
 package mctbl.tinkersreborn.tools.modifiers;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.MathHelper;
 
 import mctbl.tinkersreborn.library.tools.ToolNBT;
-import mctbl.tinkersreborn.library.tools.modifiers.ModifierAspect;
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierNBT;
-import mctbl.tinkersreborn.library.tools.modifiers.ToolModifier;
+import mctbl.tinkersreborn.library.tools.modifiers.ModifierTrait;
 import mctbl.tinkersreborn.util.ToolTagsHelper;
 
-public class ModSharpness extends ToolModifier {
+public class ModSharpness extends ModifierTrait {
 
-    private final int max;
-
-    public ModSharpness(int max) {
-        super("sharpness", 0xfff6f6);
-
-        this.max = max;
-
-        addAspects(new ModifierAspect.MultiAspect(this, 5, max, 1));
+    public ModSharpness() {
+        super("sharpness", 0xFFF6F6, 5, 72);
     }
 
     @Override
@@ -26,7 +21,7 @@ public class ModSharpness extends ToolModifier {
 
         ToolNBT toolData = ToolTagsHelper.getToolOriginStats(rootCompound);
         float attack = toolData.attack;
-        int level = data.current / max;
+        int level = data.current / this.countPerLevel;
         for (int count = data.current; count > 0; count--) {
             if (attack <= 10f) {
                 // linear scaling from 0.05 to 0.035 per piece till 10 damage
@@ -47,6 +42,20 @@ public class ModSharpness extends ToolModifier {
         attack -= toolData.attack;
         attack += ToolTagsHelper.getAttackStat(rootCompound);
         ToolTagsHelper.setAttackStat(rootCompound, attack);
+    }
+
+    @Override
+    public void convertTConstractNBT(ItemStack tool, NBTTagCompound tcToolNBTCompound) {
+        final int[] intArray = tcToolNBTCompound.getIntArray("ModAttack");
+        if (intArray.length == 3) {
+            this.generalSetProgress(tool, intArray[0]);
+        }
+    }
+
+    @Override
+    protected void generalSetProgress(ItemStack tool, int progress) {
+        progress = MathHelper.clamp_int(progress, 0, maxLevel * countPerLevel);
+        super.generalSetProgress(tool, progress);
     }
 
     @Override

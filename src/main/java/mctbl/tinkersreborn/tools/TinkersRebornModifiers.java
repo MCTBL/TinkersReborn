@@ -145,7 +145,7 @@ public class TinkersRebornModifiers {
         modReinforced = new ModReinforced();
         modReinforced.addItem(TinkersRebornTools.reinforcement, 1, 1);
 
-        modSharpness = new ModSharpness(72);
+        modSharpness = new ModSharpness();
         modSharpness.addItem("gemQuartz");
         modSharpness.addItem("blockQuartz", 1, 4);
 

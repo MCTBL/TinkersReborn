@@ -93,9 +93,9 @@ public class ModBlasting extends ModifierTrait {
     }
 
     private float getBlockDestroyChange(ItemStack tool) {
-        float level = getLevel(tool);
+        int level = getLevel(tool);
         float chancePerLevel = 1f / maxLevel;
-        return level * chancePerLevel;
+        return level * 1.0F * chancePerLevel;
     }
 
     @Override

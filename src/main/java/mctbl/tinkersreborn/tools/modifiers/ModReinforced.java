@@ -11,6 +11,7 @@ import com.google.common.collect.ImmutableList;
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierNBT;
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierTrait;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
+import mctbl.tinkersreborn.util.ToolTags;
 import mctbl.tinkersreborn.util.ToolTagsHelper;
 
 public class ModReinforced extends ModifierTrait {
@@ -25,7 +26,7 @@ public class ModReinforced extends ModifierTrait {
     private float getReinforcedChance(NBTTagCompound modifierTag) {
         ModifierNBT data = ModifierNBT.readTag(modifierTag);
 
-        return (float) data.level * chancePerLevel;
+        return data.level * chancePerLevel;
     }
 
     @Override
@@ -65,6 +66,28 @@ public class ModReinforced extends ModifierTrait {
             return TinkersRebornUtils.translate(String.format("modifier.%s.unbreakable", getIdentifier()));
         }
         return super.getTooltip(modifierTag, detailed);
+    }
+
+    @Override
+    public void convertTConstractNBT(ItemStack tool, NBTTagCompound tcToolNBTCompound) {
+        if (tcToolNBTCompound.hasKey("Reinforced")) {
+            final NBTTagCompound root = ToolTagsHelper.getTagSafe(tool);
+            final NBTTagCompound modifierTag = ToolTagsHelper.getModifierTag(root, identifier);
+            final ModifierNBT data = ModifierNBT.readTag(modifierTag);
+            final int ticPistonLevel = Math.max(1, tcToolNBTCompound.getInteger("Reinforced") / 2);
+
+            data.identifier = identifier;
+            data.type = ToolTags.TYPEMODIFIERS;
+            data.color = color;
+            data.level = ticPistonLevel;
+            data.write(modifierTag);
+
+            ToolTagsHelper.getModifiersTagList(root)
+                .appendTag(modifierTag);
+            ToolTagsHelper.setUsedModifiers(tool, ToolTagsHelper.getUsedModifiers(tool) + ticPistonLevel);
+
+            applyEffect(root, modifierTag);
+        }
     }
 
     @Override
