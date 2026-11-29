@@ -118,7 +118,7 @@ public class TinkersRebornModifiers {
         // new ItemStack(Items.ENDER_EYE),
         // glowstoneDust));
 
-        modHaste = new ModHaste(50);
+        modHaste = new ModHaste();
         modHaste.addItem("dustRedstone");
         modHaste.addItem("blockRedstone", 1, 9);
 

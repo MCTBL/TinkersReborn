@@ -2,6 +2,11 @@ package mctbl.tinkersreborn.tools.modifiers;
 
 import java.util.List;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureAttribute;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+
 import com.google.common.collect.ImmutableList;
 
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierNBT;
@@ -9,10 +14,6 @@ import mctbl.tinkersreborn.library.tools.modifiers.ModifierTrait;
 import mctbl.tinkersreborn.tools.TinkersRebornModifiers;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 import mctbl.tinkersreborn.util.ToolTagsHelper;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.EnumCreatureAttribute;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 
 public class ModAntiMonsterType extends ModifierTrait {
 

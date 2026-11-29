@@ -5,35 +5,24 @@ import java.util.Set;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.MathHelper;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 
-import mctbl.tinkersreborn.library.TinkerGuiException;
 import mctbl.tinkersreborn.library.tools.ProjectileLauncherNBT;
 import mctbl.tinkersreborn.library.tools.ToolCore;
 import mctbl.tinkersreborn.library.tools.ToolNBT;
-import mctbl.tinkersreborn.library.tools.modifiers.ModifierAspect;
 import mctbl.tinkersreborn.library.tools.modifiers.ModifierNBT;
-import mctbl.tinkersreborn.library.tools.modifiers.ToolModifier;
+import mctbl.tinkersreborn.library.tools.modifiers.ModifierTrait;
 import mctbl.tinkersreborn.tools.Category;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 import mctbl.tinkersreborn.util.ToolTagsHelper;
 
-public class ModHaste extends ToolModifier {
+public class ModHaste extends ModifierTrait {
 
-    private final int max;
-
-    public ModHaste(int max) {
-        super("haste", 0x910000);
-
-        this.max = max;
-
-        addAspects(
-            new ModifierAspect.MultiAspect(this, 5, max, 1),
-            ModifierAspect.toolOnly,
-            ModifierAspect.harvestOnly,
-            ModifierAspect.weaponOnly);
+    public ModHaste() {
+        super("haste", 0x910000, 5, 50);
     }
 
     @Override
@@ -46,7 +35,7 @@ public class ModHaste extends ToolModifier {
         boolean launcher = categories.contains(Category.LAUNCHER);
 
         ToolNBT data = ToolTagsHelper.getToolStats(rootCompound);
-        int level = modData.current / max;
+        int level = modData.current / this.countPerLevel;
 
         // only boost mining speed if we have a harvest tool
         if (harvest) {
@@ -94,22 +83,36 @@ public class ModHaste extends ToolModifier {
     }
 
     protected float getSpeedBonus(ModifierNBT.IntegerNBT modData) {
-        return 0.2f * modData.current / max;
+        return 0.2f * modData.current / this.countPerLevel;
     }
 
     protected float getDrawspeedBonus(ModifierNBT.IntegerNBT modData) {
-        return 0.1f * modData.current / max;
+        return 0.1f * modData.current / this.countPerLevel;
     }
 
     // don't allow on projectiles
     @Override
-    protected boolean canApplyCustom(ItemStack stack) throws TinkerGuiException {
-        return !((ToolCore) stack.getItem()).hasCategory(Category.NO_MELEE);
+    public boolean canApplyCustom(ItemStack stack) {
+        return !((ToolCore) stack.getItem()).hasCategory(Category.PROJECTILE);
     }
 
     @Override
     public String getTooltip(NBTTagCompound modifierTag, boolean detailed) {
         return getLeveledTooltip(modifierTag, detailed);
+    }
+
+    @Override
+    public void convertTConstractNBT(ItemStack tool, NBTTagCompound tcToolNBTCompound) {
+        final int[] intArray = tcToolNBTCompound.getIntArray("Redstone");
+        if (intArray.length == 3) {
+            this.generalSetProgress(tool, intArray[0]);
+        }
+    }
+
+    @Override
+    protected void generalSetProgress(ItemStack tool, int progress) {
+        progress = MathHelper.clamp_int(progress, 0, maxLevel * countPerLevel);
+        super.generalSetProgress(tool, progress);
     }
 
     @Override
