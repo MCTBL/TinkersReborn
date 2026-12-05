@@ -2,6 +2,8 @@ package mctbl.tinkersreborn.util;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -20,6 +22,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -34,6 +37,9 @@ import mctbl.tinkersreborn.library.materials.TinkersRebornMaterial;
 import mctbl.tinkersreborn.library.utils.BlockPos;
 
 public class TinkersRebornUtils {
+
+    public static final List<ForgeDirection> HORIZONTALS = Collections.unmodifiableList(
+        Arrays.asList(ForgeDirection.SOUTH, ForgeDirection.WEST, ForgeDirection.NORTH, ForgeDirection.EAST));
 
     private TinkersRebornUtils() {
         /* This utility class should not be instantiated */
@@ -470,5 +476,33 @@ public class TinkersRebornUtils {
             TinkersReborn.LOG.error("Get exception when processing {}", identifier, e);
             return null;
         }
+    }
+
+    public static boolean isAreaLoaded(World world, BlockPos minPos, BlockPos maxPos) {
+        int minChunkX = minPos.getX() >> 4;
+        int minChunkZ = minPos.getZ() >> 4;
+        int maxChunkX = maxPos.getX() >> 4;
+        int maxChunkZ = maxPos.getZ() >> 4;
+
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!world.getChunkProvider()
+                    .chunkExists(cx, cz)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public static double distanceSq(BlockPos minPos, BlockPos maxPos) {
+        double d0 = (minPos.getX() - maxPos.getX()) * 1.0D;
+        double d1 = (minPos.getY() - maxPos.getY()) * 1.0D;
+        double d2 = (minPos.getZ() - maxPos.getZ()) * 1.0D;
+        return Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
+    }
+
+    public static int getHorizontalIndex(ForgeDirection dir) {
+        return HORIZONTALS.indexOf(dir);
     }
 }

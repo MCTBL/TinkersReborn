@@ -1,7 +1,10 @@
 package mctbl.tinkersreborn.smeltery.entity;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -13,54 +16,44 @@ import net.minecraft.world.World;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mctbl.tinkersreborn.library.entity.TinkersRebornHeatableMultiBlockLogic;
+import mctbl.tinkersreborn.library.utils.BlockPos;
 import mctbl.tinkersreborn.smeltery.TinkersRebornSmeltery;
 import mctbl.tinkersreborn.smeltery.gui.GuiFurnace;
 import mctbl.tinkersreborn.smeltery.inventory.ContainerFurnace;
+import mctbl.tinkersreborn.smeltery.multiblock.MultiblockFurnace;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 
-public class FurnaceLogic extends TinkersRebornHeatableMultiBlockLogic {
+public class FurnaceLogic extends TinkersRebornHeatableMultiBlockLogic<MultiblockFurnace> {
 
     private static final int MAX_FURNACE_SIZE = 9;
 
+    protected final List<Block> validFrame;
+
     public FurnaceLogic() {
         super("furnace", TinkersRebornSmeltery.furnaceController);
+        this.setMultiblock(new MultiblockFurnace(this));
+        this.validFrame = Collections.unmodifiableList(
+            Arrays.asList(
+                TinkersRebornSmeltery.smelteryBlock,
+                TinkersRebornSmeltery.lavaTank,
+                TinkersRebornSmeltery.itemIOHatch));
+    }
 
-        this.validWall.addAll(
-            Arrays.asList(
-                this.controller,
-                TinkersRebornSmeltery.smelteryBlock,
-                TinkersRebornSmeltery.lavaTank,
-                TinkersRebornSmeltery.itemIOHatch));
-        this.validCeiling.addAll(
-            Arrays.asList(
-                TinkersRebornSmeltery.smelteryBlock,
-                TinkersRebornSmeltery.lavaTank,
-                TinkersRebornSmeltery.itemIOHatch));
-        this.validFloor.addAll(
-            Arrays.asList(
-                TinkersRebornSmeltery.smelteryBlock,
-                TinkersRebornSmeltery.lavaTank,
-                TinkersRebornSmeltery.itemIOHatch));
+    @Override
+    protected void initValidBlock(List<Block> tempValidWall, List<Block> tempValidCeiling, List<Block> tempValidFloor) {
+        tempValidWall.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
+        tempValidCeiling.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
+        tempValidFloor.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
+    }
+
+    @Override
+    public boolean validFrameBlock(Block b, BlockPos pos) {
+        return validFrame.contains(b);
     }
 
     @Override
     public int getMaxMultiSize() {
         return MAX_FURNACE_SIZE;
-    }
-
-    @Override
-    public boolean hasCeilingLayer() {
-        return true;
-    }
-
-    @Override
-    public boolean hasFrame() {
-        return true;
-    }
-
-    @Override
-    public boolean hasFloorLayer() {
-        return true;
     }
 
     @Override

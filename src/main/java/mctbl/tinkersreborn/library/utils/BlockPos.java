@@ -2,6 +2,7 @@ package mctbl.tinkersreborn.library.utils;
 
 import java.util.Iterator;
 
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.ChunkPosition;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -45,6 +46,10 @@ public class BlockPos implements Comparable<BlockPos> {
 
     public BlockPos(ChunkPosition chunkPosition) {
         this(chunkPosition.chunkPosX, chunkPosition.chunkPosY, chunkPosition.chunkPosZ);
+    }
+
+    public BlockPos(TileEntity entity) {
+        this(entity.xCoord, entity.yCoord, entity.zCoord);
     }
 
     public int getX() {

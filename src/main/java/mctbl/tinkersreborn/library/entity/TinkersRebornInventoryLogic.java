@@ -46,6 +46,10 @@ public abstract class TinkersRebornInventoryLogic extends TileEntity implements 
         stackSizeLimit = maxStackSize;
     }
 
+    public BlockPos getBlockPos() {
+        return new BlockPos(this);
+    }
+
     /* Inventory management */
     @Override
     public ItemStack getStackInSlot(int slot) {
@@ -282,10 +286,6 @@ public abstract class TinkersRebornInventoryLogic extends TileEntity implements 
     @Override
     public void setForgeDirection(ForgeDirection direction) {
         this.faceDirection = direction;
-    }
-
-    public BlockPos getBlockPos() {
-        return BlockPos.of(this.xCoord, this.yCoord, this.zCoord);
     }
 
     // for render item in world

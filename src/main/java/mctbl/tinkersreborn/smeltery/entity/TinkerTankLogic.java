@@ -2,6 +2,7 @@ package mctbl.tinkersreborn.smeltery.entity;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,15 +31,17 @@ import mctbl.tinkersreborn.TinkersRebornConfig;
 import mctbl.tinkersreborn.common.TinkersRebornGeneral;
 import mctbl.tinkersreborn.common.network.TinkerNetwork;
 import mctbl.tinkersreborn.library.entity.TinkersRebornMultiBlockInvenotryLogic;
+import mctbl.tinkersreborn.library.entity.multiblock.MultiblockDetection;
 import mctbl.tinkersreborn.library.utils.BlockPos;
 import mctbl.tinkersreborn.smeltery.TinkersRebornSmeltery;
 import mctbl.tinkersreborn.smeltery.blocks.TinkersRebornFluid;
 import mctbl.tinkersreborn.smeltery.gui.GuiTinkerTank;
 import mctbl.tinkersreborn.smeltery.inventory.ContainerTinkerTank;
 import mctbl.tinkersreborn.smeltery.items.FilledBucket;
+import mctbl.tinkersreborn.smeltery.multiblock.MultiblockTinkerTank;
 import mctbl.tinkersreborn.smeltery.network.TinkerTankFluidUpdatePacket;
 
-public class TinkerTankLogic extends TinkersRebornMultiBlockInvenotryLogic implements IFluidTank {
+public class TinkerTankLogic extends TinkersRebornMultiBlockInvenotryLogic<MultiblockTinkerTank> implements IFluidTank {
 
     private static final int MAX_TANK_SIZE = 9;
     private static final int BUCKET_INPUT_SLOT = 0;
@@ -56,22 +59,8 @@ public class TinkerTankLogic extends TinkersRebornMultiBlockInvenotryLogic imple
 
     public TinkerTankLogic() {
         super("tinkertank", TinkersRebornSmeltery.tankController);
-        this.validFrame = new ArrayList<>();
-        this.validWall.addAll(
-            Arrays.asList(
-                this.controller,
-                TinkersRebornSmeltery.smelteryDrain,
-                TinkersRebornSmeltery.smelteryBlock,
-                TinkersRebornSmeltery.soulGlass,
-                TinkersRebornSmeltery.searedGlass));
-        this.validCeiling.addAll(
-            Arrays.asList(
-                TinkersRebornSmeltery.smelteryBlock,
-                TinkersRebornSmeltery.smelteryDrain,
-                TinkersRebornSmeltery.soulGlass,
-                TinkersRebornSmeltery.searedGlass));
-        this.validFloor.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.smelteryDrain));
-        this.validFrame.addAll(
+        this.setMultiblock(new MultiblockTinkerTank(this));
+        this.validFrame = Collections.unmodifiableList(
             Arrays.asList(
                 TinkersRebornSmeltery.smelteryBlock,
                 TinkersRebornSmeltery.smelteryDrain,
@@ -80,7 +69,24 @@ public class TinkerTankLogic extends TinkersRebornMultiBlockInvenotryLogic imple
     }
 
     @Override
-    protected boolean validFrameBlock(Block b, BlockPos pos) {
+    protected void initValidBlock(List<Block> tempValidWall, List<Block> tempValidCeiling, List<Block> tempValidFloor) {
+        tempValidWall.addAll(
+            Arrays.asList(
+                TinkersRebornSmeltery.smelteryDrain,
+                TinkersRebornSmeltery.smelteryBlock,
+                TinkersRebornSmeltery.soulGlass,
+                TinkersRebornSmeltery.searedGlass));
+        tempValidCeiling.addAll(
+            Arrays.asList(
+                TinkersRebornSmeltery.smelteryBlock,
+                TinkersRebornSmeltery.smelteryDrain,
+                TinkersRebornSmeltery.soulGlass,
+                TinkersRebornSmeltery.searedGlass));
+        tempValidFloor.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.smelteryDrain));
+    }
+
+    @Override
+    public boolean validFrameBlock(Block b, BlockPos pos) {
         return this.validFrame.contains(b);
     }
 
@@ -90,22 +96,9 @@ public class TinkerTankLogic extends TinkersRebornMultiBlockInvenotryLogic imple
     }
 
     @Override
-    public boolean hasCeilingLayer() {
-        return true;
-    }
-
-    @Override
-    public boolean hasFrame() {
-        return true;
-    }
-
-    @Override
-    public boolean hasFloorLayer() {
-        return true;
-    }
-
-    @Override
     protected void adjustLayers() {
+        // we add 3 to the coordinates so we include the walls/floor/ceiling in the size calculation
+        // otherwise a 3x3x3 tank is way too little capacity
         this.blocksPerLayer = (this.maxPos.x - this.minPos.x + 3) * (this.maxPos.z - this.minPos.z + 3);
         this.multiLayers = (this.maxPos.y - this.minPos.y + 1);
 
@@ -398,4 +391,9 @@ public class TinkerTankLogic extends TinkersRebornMultiBlockInvenotryLogic imple
         tags.setInteger("MultiLayers", this.multiLayers);
     }
 
+    @Override
+    protected void updateStructureInfo(MultiblockDetection.MultiblockStructure structure) {
+        this.adjustLayers();
+        this.markDirty();
+    }
 }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.stream.Collectors;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -41,17 +42,17 @@ import mctbl.tinkersreborn.library.TinkersRebornRegistry;
 import mctbl.tinkersreborn.library.crafting.AlloyRecipe;
 import mctbl.tinkersreborn.library.entity.TinkersRebornHeatableMultiBlockLogic;
 import mctbl.tinkersreborn.library.event.TinkerSmelteryEvent;
-import mctbl.tinkersreborn.library.utils.BlockPos;
 import mctbl.tinkersreborn.smeltery.TinkersRebornSmeltery;
 import mctbl.tinkersreborn.smeltery.blocks.TinkersRebornFluid;
 import mctbl.tinkersreborn.smeltery.gui.GuiSmeltery;
 import mctbl.tinkersreborn.smeltery.inventory.ContainerSmeltery;
 import mctbl.tinkersreborn.smeltery.items.FilledBucket;
+import mctbl.tinkersreborn.smeltery.multiblock.MultiblockSmeltery;
 import mctbl.tinkersreborn.smeltery.network.SmelteryFluidUpdatePacket;
 import mctbl.tinkersreborn.smeltery.utils.MeltingRecipe;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 
-public class SmelteryLogic extends TinkersRebornHeatableMultiBlockLogic implements IFluidTank {
+public class SmelteryLogic extends TinkersRebornHeatableMultiBlockLogic<MultiblockSmeltery> implements IFluidTank {
 
     public static final DamageSource smelteryDamage = new DamageSource("smeltery").setFireDamage();
 
@@ -70,37 +71,25 @@ public class SmelteryLogic extends TinkersRebornHeatableMultiBlockLogic implemen
 
     public SmelteryLogic() {
         super("smeltery", TinkersRebornSmeltery.smelteryController);
+        this.setMultiblock(new MultiblockSmeltery(this));
+    }
 
-        this.validWall.addAll(
+    @Override
+    protected void initValidBlock(List<Block> tempValidWall, List<Block> tempValidCeiling, List<Block> tempValidFloor) {
+        tempValidWall.addAll(
             Arrays.asList(
-                this.controller,
                 TinkersRebornSmeltery.smelteryDrain,
                 TinkersRebornSmeltery.smelteryBlock,
                 TinkersRebornSmeltery.lavaTank,
                 TinkersRebornSmeltery.itemIOHatch,
                 TinkersRebornSmeltery.searedGlass));
-        this.validCeiling.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
-        this.validFloor.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
+        tempValidCeiling.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
+        tempValidFloor.addAll(Arrays.asList(TinkersRebornSmeltery.smelteryBlock, TinkersRebornSmeltery.itemIOHatch));
     }
 
     @Override
     public int getMaxMultiSize() {
         return MAX_SMELTERY_SIZE;
-    }
-
-    @Override
-    public boolean hasCeilingLayer() {
-        return false;
-    }
-
-    @Override
-    public boolean hasFrame() {
-        return false;
-    }
-
-    @Override
-    public boolean hasFloorLayer() {
-        return true;
     }
 
     @Override
@@ -149,6 +138,11 @@ public class SmelteryLogic extends TinkersRebornHeatableMultiBlockLogic implemen
                             // picked up whole stack
                             entity.setDead();
                             break;
+                        }
+                    }
+                    if (!worldObj.isRemote) {
+                        for (int i = 0; i < inventory.length; i++) {
+                            updateTempRequired(i);
                         }
                     }
                     this.markDirty();
@@ -351,8 +345,8 @@ public class SmelteryLogic extends TinkersRebornHeatableMultiBlockLogic implemen
     }
 
     @Override
-    protected void reset(List<BlockPos> tempValidBlockList) {
-        super.reset(tempValidBlockList);
+    protected void reset() {
+        super.reset();
         this.maxMoltenMetalAmount = 0;
     }
 

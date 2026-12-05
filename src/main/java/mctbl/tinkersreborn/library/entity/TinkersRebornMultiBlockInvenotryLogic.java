@@ -1,24 +1,24 @@
 package mctbl.tinkersreborn.library.entity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
-import java.util.function.BiPredicate;
 
 import net.minecraft.block.Block;
-import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import mctbl.tinkersreborn.library.blocks.IActiveLogic;
+import mctbl.tinkersreborn.library.entity.multiblock.MultiblockCuboid;
+import mctbl.tinkersreborn.library.entity.multiblock.MultiblockDetection;
 import mctbl.tinkersreborn.library.utils.BlockPos;
 import mctbl.tinkersreborn.smeltery.entity.ItemIOHatchLogic;
-import mctbl.tinkersreborn.smeltery.entity.MultiServantLogic;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 
-public abstract class TinkersRebornMultiBlockInvenotryLogic extends TinkersRebornInventoryLogic
-    implements IMasterLogic, IActiveLogic {
+public abstract class TinkersRebornMultiBlockInvenotryLogic<T extends MultiblockDetection>
+    extends TinkersRebornInventoryLogic implements IMasterLogic, IActiveLogic {
 
     // NBT Tags
     public static final String TAG_TANKS = "tanks";
@@ -30,6 +30,10 @@ public abstract class TinkersRebornMultiBlockInvenotryLogic extends TinkersRebor
     public static final String TAG_MAXPOS = "maxPos";
     protected static final int TIME_FACTOR = 8;
     public static final BlockPos DEFAULT_POS = BlockPos.of(0, 0, 0);
+
+    // Info about the structure/multiblock
+    protected MultiblockDetection.MultiblockStructure info;
+    protected T multiblock;
     /** smallest coordinate INSIDE the multiblock */
     public BlockPos minPos = DEFAULT_POS;
     /** biggest coordinate INSIDE the multiblock */
@@ -62,163 +66,90 @@ public abstract class TinkersRebornMultiBlockInvenotryLogic extends TinkersRebor
         this.controller = block;
         this.name = "tinkersreborn.gui." + name;
 
-        this.validWall = new ArrayList<>();
-        this.validCeiling = new ArrayList<>();
-        this.validFloor = new ArrayList<>();
+        List<Block> tempValidWall = new ArrayList<>();
+        List<Block> tempValidCeiling = new ArrayList<>();
+        List<Block> tempValidFloor = new ArrayList<>();
+
+        initValidBlock(tempValidWall, tempValidCeiling, tempValidFloor);
+
+        this.validWall = Collections.unmodifiableList(tempValidWall);
+        this.validCeiling = Collections.unmodifiableList(tempValidCeiling);
+        this.validFloor = Collections.unmodifiableList(tempValidFloor);
+    }
+
+    protected abstract void initValidBlock(List<Block> tempValidWall, List<Block> tempValidCeiling,
+        List<Block> tempValidFloor);
+
+    /** Call in the constructor. Set the multiblock */
+    protected void setMultiblock(T multiblock) {
+        this.multiblock = multiblock;
     }
 
     @Override
     public void checkWholeStructureValid() {
         if (this.worldObj.isRemote) return;
-        ForgeDirection opposite = this.getForgeDirection()
+
+        boolean wasActive = this.getActive();
+
+        ForgeDirection in = this.getForgeDirection()
             .getOpposite();
-        BlockPos masterPos = this.getBlockPos();
-        BlockPos center = masterPos.offset(opposite);
-
-        // check x axis
-        int xd1 = 1, xd2 = 1;
-        for (int idx = 1; idx < getMaxMultiSize(); idx++) {
-            if (this.worldObj.isAirBlock(center.x - xd1, center.y, center.z)) xd1++;
-            else if (this.worldObj.isAirBlock(center.x + xd2, center.y, center.z)) xd2++;
-
-            // if one side hit a wall and the other didn't we might have to center our
-            // x-position again
-            if (xd1 - xd2 > 1) {
-                // move x and offsets to the -x
-                xd1--;
-                center.x--;
-                xd2++;
-            }
-            // or the right
-            if (xd2 - xd1 > 1) {
-                xd2--;
-                center.x++;
-                xd1++;
-            }
-        }
-
-        // check z axis
-        int zd1 = 1, zd2 = 1;
-        for (int i = 1; i < getMaxMultiSize(); i++) {
-            if (this.worldObj.isAirBlock(center.x, center.y, center.z - zd1)) zd1++;
-            else if (this.worldObj.isAirBlock(center.x, center.y, center.z + zd2)) zd2++;
-
-            // if one side hit a wall and the other didn't we might have to center our
-            // x-position again
-            if (zd1 - zd2 > 1) {
-                // move x and offsets to the -x
-                zd1--;
-                center.z--;
-                zd2++;
-            }
-            // or the right
-            if (zd2 - zd1 > 1) {
-                zd2--;
-                center.z++;
-                zd1++;
-            }
-        }
-
-        boolean hasBottmLayer = false;
-        boolean hasTopLayer = false;
-        int validLayerCount = 0;
-        int[] range = new int[] { -xd1, xd2, -zd1, zd2 };
-        // upper check this layer at same time
-        boolean checkUpper = true;
-        boolean checkLower = true;
-        int yd1 = 0;
-        int yd2 = 1;
-
-        final BiPredicate<Block, BlockPos> chechFrame = this::validFrameBlock;
-        final BiPredicate<Block, BlockPos> chechCeiling = this::validCeilingBlock;
-        final BiPredicate<Block, BlockPos> chechFloor = this::validFloorBlock;
-        final BiPredicate<Block, BlockPos> chechWall = this::validWallBlock;
-
-        final boolean hasCeiling = hasCeilingLayer();
-        final boolean hasFloor = hasFloorLayer();
-
-        List<BlockPos> tempValidBlockList = new ArrayList<>();
-        while (checkUpper || checkLower) {
-            if (checkUpper) {
-                if (isValidLayerGeneric(
-                    center,
-                    range,
-                    center.y + yd1,
-                    tempValidBlockList,
-                    false,
-                    chechFrame,
-                    chechWall)) {
-                    yd1++;
-                    validLayerCount++;
-                } else if (hasCeiling && isValidLayerGeneric(
-                    center,
-                    range,
-                    center.y + yd1,
-                    tempValidBlockList,
-                    true,
-                    chechFrame,
-                    chechCeiling)) {
-                        hasTopLayer = true;
-                        checkUpper = false;
-                    } else checkUpper = false;
-            }
-            if (checkLower) {
-                if (isValidLayerGeneric(
-                    center,
-                    range,
-                    center.y - yd2,
-                    tempValidBlockList,
-                    false,
-                    chechFrame,
-                    chechWall)) {
-                    yd2++;
-                    validLayerCount++;
-                } else if (hasFloor && isValidLayerGeneric(
-                    center,
-                    range,
-                    center.y - yd2,
-                    tempValidBlockList,
-                    true,
-                    chechFrame,
-                    chechFloor)) {
-                        hasBottmLayer = true;
-                        checkLower = false;
-                    } else checkLower = false;
-            }
-        }
-
-        final BlockPos tempMinPos = BlockPos.of(center.x - xd1 + 1, center.y - yd2 + 1, center.z - zd1 + 1);
-        final BlockPos tempMaxPos = BlockPos.of(center.x + xd2 - 1, center.y + yd1 - 1, center.z + zd2 - 1);
-
-        if (isControllerInside(tempMinPos, tempMaxPos) && hasCeiling == hasTopLayer
-            && hasFloor == hasBottmLayer
-            && validLayerCount > 0) {
-            boolean finish = true;
-            for (BlockPos b : tempValidBlockList) {
-                if (this.worldObj.getTileEntity(b.x, b.y, b.z) instanceof MultiServantLogic servant) {
-                    if (!servant.hasValidMaster() || servant.getMaster() == this) {
-                        servant.overrideMaster(masterPos);
-                    } else {
-                        finish = false;
-                        break;
-                    }
+        // we only check if the chunks we want to check are loaded. Otherwise we assume
+        // the previous state is/was correct
+        if (info == null || multiblock.checkIfMultiblockCanBeRechecked(this.worldObj, info)) {
+            MultiblockDetection.MultiblockStructure structure = multiblock.detectMultiblock(
+                this.worldObj,
+                this.getBlockPos()
+                    .offset(in),
+                this.getMaxMultiSize());
+            if (structure == null) {
+                this.setActive(false);
+                this.reset();
+                updateStructureInfoInternal(null);
+            } else {
+                // we found a valid tank. booyah!
+                this.setActive(true);
+                MultiblockDetection.assignMultiBlock(this.worldObj, this.getBlockPos(), structure.blocks);
+                updateStructureInfoInternal(structure);
+                // we still have to update since something caused us to rebuild our stats
+                // might be the tank size changed
+                if (wasActive) {
+                    this.worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+                    // this.worldObj
+                    // .notifyBlockChange(xCoord, yCoord, zCoord, this.worldObj.getBlock(xCoord, yCoord, zCoord));
+                    this.markDirty();
                 }
             }
-
-            if (finish) {
-                this.setActive(true);
-                this.minPos = tempMinPos;
-                this.maxPos = tempMaxPos;
-
-                this.adjustLayers();
-            } else {
-                reset(tempValidBlockList);
-            }
-        } else {
-            reset(tempValidBlockList);
         }
-        worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
+
+        // mark the block for updating so the controller block updates its graphics
+        if (wasActive != this.getActive()) {
+            this.worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+            // this.worldObj.notifyBlockChange(xCoord, yCoord, zCoord, this.worldObj.getBlock(xCoord, yCoord, zCoord));
+            this.markDirty();
+        }
     }
+
+    protected final void updateStructureInfoInternal(MultiblockDetection.MultiblockStructure structure) {
+        info = structure;
+
+        if (structure == null) {
+            structure = new MultiblockDetection.MultiblockStructure(0, 0, 0, Arrays.asList(this.getBlockPos()));
+        }
+        boolean hasCeiling = false;
+        if (multiblock instanceof MultiblockCuboid cuboid) {
+            hasCeiling = cuboid.hasCeiling;
+        }
+
+        if (info != null) {
+            minPos = info.minPos.add(1, 1, 1); // add walls and floor
+            maxPos = info.maxPos.add(-1, hasCeiling ? -1 : 0, -1); // subtract walls, no ceiling
+        } else {
+            minPos = maxPos = this.getBlockPos();
+        }
+        updateStructureInfo(structure);
+    }
+
+    protected abstract void updateStructureInfo(MultiblockDetection.MultiblockStructure structure);
 
     protected void adjustLayers() {
         this.blocksPerLayer = (this.maxPos.x - this.minPos.x + 1) * (this.maxPos.z - this.minPos.z + 1);
@@ -231,92 +162,25 @@ public abstract class TinkersRebornMultiBlockInvenotryLogic extends TinkersRebor
         return this.blocksPerLayer * this.multiLayers;
     }
 
-    protected void reset(List<BlockPos> tempValidBlockList) {
-        this.reset();
-        for (BlockPos b : tempValidBlockList) {
-            TileEntity tempEntity = this.worldObj.getTileEntity(b.x, b.y, b.z);
-            if (tempEntity instanceof MultiServantLogic servant && servant.getHasMaster()
-                && servant.getMasterPosition()
-                    .equals(this.getBlockPos())) {
-                servant.removeMaster();
-            }
-        }
-    }
-
     protected void reset() {
         this.setActive(false);
         this.blocksPerLayer = 0;
         this.multiLayers = 0;
     }
 
-    protected boolean isValidLayerGeneric(BlockPos center, int[] xAndZRange, int y, List<BlockPos> tempValidBlockList,
-        boolean isTopOrBottom, BiPredicate<Block, BlockPos> borderCheck, BiPredicate<Block, BlockPos> innerCheck) {
-        this.tempList.clear();
-        final boolean hasFrame = hasFrame();
-        for (int dx = xAndZRange[0]; dx <= xAndZRange[1]; dx++) {
-            for (int dz = xAndZRange[2]; dz <= xAndZRange[3]; dz++) {
-                boolean isBorder;
-                if (isTopOrBottom) {
-                    isBorder = (dx == xAndZRange[0] || dx == xAndZRange[1])
-                        || (dz == xAndZRange[2] || dz == xAndZRange[3]);
-                } else {
-                    isBorder = (dx == xAndZRange[0] || dx == xAndZRange[1])
-                        && (dz == xAndZRange[2] || dz == xAndZRange[3]);
-                }
-
-                BlockPos pos = BlockPos.of(center.x + dx, y, center.z + dz);
-                Block block = this.worldObj.getBlock(pos.x, pos.y, pos.z);
-
-                if (block == this.controller && !pos.equals(this.getBlockPos())) {
-                    return false;
-                }
-
-                if (isBorder) {
-                    if (hasFrame) {
-                        if (!borderCheck.test(block, pos)) return false;
-                        this.tempList.add(pos);
-                    }
-                } else {
-                    if (isTopOrBottom) {
-                        if (!innerCheck.test(block, pos)) return false;
-                        this.tempList.add(pos);
-                    } else {
-                        if (dx == xAndZRange[0] || dx == xAndZRange[1] || dz == xAndZRange[2] || dz == xAndZRange[3]) {
-                            if (!innerCheck.test(block, pos)) {
-                                return false;
-                            }
-                            this.tempList.add(pos);
-                        } else if (block != Blocks.air) {
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
-        tempValidBlockList.addAll(this.tempList);
-        this.tempList.clear();
-        return true;
-    }
-
-    protected boolean isControllerInside(BlockPos minPos, BlockPos maxPos) {
-        int lower = Math.min(minPos.getY(), maxPos.getY());
-        int upper = Math.max(minPos.getY(), maxPos.getY());
-        return this.yCoord >= lower && this.yCoord <= upper;
-    }
-
-    protected boolean validCeilingBlock(Block b, BlockPos pos) {
+    public boolean validCeilingBlock(Block b, BlockPos pos) {
         return validCeiling.contains(b);
     }
 
-    protected boolean validFrameBlock(Block b, BlockPos pos) {
+    public boolean validFrameBlock(Block b, BlockPos pos) {
         return validWall.contains(b);
     }
 
-    protected boolean validWallBlock(Block b, BlockPos pos) {
+    public boolean validWallBlock(Block b, BlockPos pos) {
         return validWall.contains(b);
     }
 
-    protected boolean validFloorBlock(Block b, BlockPos pos) {
+    public boolean validFloorBlock(Block b, BlockPos pos) {
         return validFloor.contains(b);
     }
 
