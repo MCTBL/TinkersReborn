@@ -127,6 +127,7 @@ tinkersreborn.bucket=%%material Bucket
 tinkersreborn.moltenFluid=Molten %%material
 
 tinkersreborn.fluid.blue_slime=Blue Slime
+tinkersreborn.fluid.purple_slime=Purple Slime
 tinkersreborn.fluid.molten_iron=Molten Iron
 tinkersreborn.fluid.molten_cobalt=Molten Cobalt
 tinkersreborn.fluid.molten_ardite=Molten Ardite

@@ -2,14 +2,13 @@ package mctbl.tinkersreborn.smeltery.blocks;
 
 import net.minecraftforge.fluids.Fluid;
 
-import mctbl.tinkersreborn.library.TinkersRebornRegistry;
-import mctbl.tinkersreborn.library.materials.TinkersRebornMaterial;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 
 public class TinkersRebornFluid extends Fluid {
 
     public final int color;
     public final String identifier;
+    public final String fluidName;
 
     /**
      * @param fluidName  iron.molten / blood
@@ -18,6 +17,7 @@ public class TinkersRebornFluid extends Fluid {
      */
     public TinkersRebornFluid(String fluidName, int color, String identifier) {
         super("tinkersreborn." + fluidName);
+        this.fluidName = fluidName;
         this.color = color;
         this.identifier = identifier;
     }
@@ -36,16 +36,13 @@ public class TinkersRebornFluid extends Fluid {
     }
 
     @Override
-    public String getLocalizedName() {
-        TinkersRebornMaterial material = TinkersRebornRegistry.getMaterialByIdentifier(identifier);
-        String name = material != TinkersRebornMaterial.UNKNOWN ? material.localizedName()
-            : TinkersRebornUtils.translate(this.getUnlocalizedName());
+    public String getUnlocalizedName() {
+        return "tinkersreborn.fluid." + this.fluidName;
+    }
 
-        if (getTemperature() > 300) {
-            name = TinkersRebornUtils.translate("tinkersreborn.moltenFluid")
-                .replace("%%material", name);
-        }
-        return name;
+    @Override
+    public String getLocalizedName() {
+        return TinkersRebornUtils.translate(this.getUnlocalizedName());
     }
 
     @Override
