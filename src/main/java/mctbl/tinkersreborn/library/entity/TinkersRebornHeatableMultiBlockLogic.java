@@ -12,15 +12,22 @@ import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mctbl.tinkersreborn.TinkersRebornConfig;
+import mctbl.tinkersreborn.common.TinkersRebornGeneral;
 import mctbl.tinkersreborn.common.network.TinkerNetwork;
 import mctbl.tinkersreborn.library.TinkersRebornRegistry;
 import mctbl.tinkersreborn.library.entity.multiblock.MultiblockDetection;
+import mctbl.tinkersreborn.library.event.ISoundSource;
+import mctbl.tinkersreborn.library.event.SoundFading;
+import mctbl.tinkersreborn.library.event.Sounds;
 import mctbl.tinkersreborn.library.utils.BlockPos;
 import mctbl.tinkersreborn.library.utils.FuelInfo;
 import mctbl.tinkersreborn.smeltery.TinkersRebornSmeltery;
@@ -30,7 +37,7 @@ import mctbl.tinkersreborn.smeltery.utils.TinkersRebornFuelRecord;
 import mctbl.tinkersreborn.util.TinkersRebornUtils;
 
 public abstract class TinkersRebornHeatableMultiBlockLogic<T extends MultiblockDetection>
-    extends TinkersRebornMultiBlockInvenotryLogic<T> implements ISidedInventory {
+    extends TinkersRebornMultiBlockInvenotryLogic<T> implements ISidedInventory, ISoundSource {
 
     /**
      * last time consume fluid stack
@@ -549,5 +556,26 @@ public abstract class TinkersRebornHeatableMultiBlockLogic<T extends MultiblockD
         int invSize = this.getActive() ? this.getSizeInventory() : 0;
         return IntStream.range(0, invSize)
             .toArray();
+    }
+
+    @Override
+    public void onDataPacket(NetworkManager manager, S35PacketUpdateTileEntity packet) {
+        boolean wasHeating = isHeating;
+        super.onDataPacket(manager, packet);
+
+        // Check if the sound should be played on load
+        if (!wasHeating && isHeating) {
+            TinkersRebornGeneral.proxy.playSound(new SoundFading(this, this.getBlockPos(), 0.8F));
+        }
+    }
+
+    @Override
+    public ResourceLocation getSound() {
+        return Sounds.getSoundResourceLocation(Sounds.smeltery_loop);
+    }
+
+    @Override
+    public boolean shouldPlaySound() {
+        return !this.isInvalid() && this.getActive() && this.isHeating;
     }
 }

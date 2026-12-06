@@ -65,5 +65,11 @@
       "tinkersreborn:block4",
       "tinkersreborn:block5"
     ]
+  },
+  "smeltery_loop": {
+    "category": "block",
+    "sounds": [
+      "tinkersreborn:smeltery_loop"
+    ]
   }
 }

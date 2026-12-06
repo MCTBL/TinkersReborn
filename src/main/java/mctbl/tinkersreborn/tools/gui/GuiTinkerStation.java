@@ -12,6 +12,7 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import mctbl.tinkersreborn.common.TinkersRebornGeneral;
 import mctbl.tinkersreborn.common.network.TinkerNetwork;
 import mctbl.tinkersreborn.library.blocks.ITinkersToolStationBlock;
 import mctbl.tinkersreborn.library.entity.TinkersRebornInventoryLogic;
@@ -92,7 +93,7 @@ public class GuiTinkerStation extends GuiMultiModule {
             }
 
             // sound!
-            mc.getSoundHandler()
+            TinkersRebornGeneral.proxy
                 .playSound(PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
         }
     }

@@ -1,6 +1,7 @@
 package mctbl.tinkersreborn.common;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.ISound;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.model.ModelSlime;
 import net.minecraft.client.resources.IReloadableResourceManager;
@@ -115,6 +116,14 @@ public class TinkersRebornGeneralProxyClient extends TinkersRebornGeneralProxyCo
         }
         Minecraft.getMinecraft()
             .displayGuiScreen(new GuiManual(bookData));
+    }
+
+    @Override
+    public void playSound(ISound sound) {
+        if (sound != null) {
+            mc.getSoundHandler()
+                .playSound(sound);
+        }
     }
 
 }

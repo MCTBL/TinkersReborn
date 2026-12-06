@@ -18,8 +18,10 @@ import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import mctbl.tinkersreborn.common.TinkersRebornGeneral;
 import mctbl.tinkersreborn.common.manuals.TinkersRebornTurnPageButton;
 import mctbl.tinkersreborn.common.manuals.TinkersRebornTurnPageButton.ButtonType;
+import mctbl.tinkersreborn.library.event.Sounds;
 import mctbl.tinkersreborn.library.manuals.AbstractManualPage;
 import mctbl.tinkersreborn.library.manuals.ManualBookData;
 
@@ -88,8 +90,8 @@ public class GuiManual extends GuiScreen {
 
         if (this.previousRenderPage != this.currentPage) {
             this.previousRenderPage = this.currentPage;
-            this.mc.getSoundHandler()
-                .playSound(PositionedSoundRecord.func_147673_a(new ResourceLocation("tinkersreborn", "turn_page")));
+            TinkersRebornGeneral.proxy
+                .playSound(PositionedSoundRecord.func_147673_a(Sounds.getSoundResourceLocation(Sounds.turn_page)));
         }
 
         this.drawDefaultBackground();
