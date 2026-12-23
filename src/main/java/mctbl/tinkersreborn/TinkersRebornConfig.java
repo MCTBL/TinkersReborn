@@ -51,7 +51,7 @@ public class TinkersRebornConfig {
     public static String fluidUnit;
 
     public static int naturalSlimeSpawn;
-    
+
     public static String[] fluidForCast;
 
     public static boolean generateCopper;
@@ -203,7 +203,8 @@ public class TinkersRebornConfig {
         naturalSlimeSpawn = config.get(GENERAL, "Blue Slime spawn chance", 1, "Set to 0 to disable")
             .getInt();
 
-        fluidForCast = config.get(
+        fluidForCast = config
+            .get(
                 GENERAL,
                 "fluidForCast",
                 new String[] { "tinkersreborn.molten_gold;288", "tinkersreborn.molten_alubrass;288" },
@@ -471,7 +472,8 @@ public class TinkersRebornConfig {
                 SMELTERY,
                 "entityMelting",
                 new String[] { "SnowMan;true;water;100", "Villager;true;tinkersreborn.molten_emerald;6",
-                    "VillagerGolem;true;tinkersreborn.molten_iron;18", "PigZombie;true;tinkersreborn.molten_gold;10", "Enderman;true;tinkersreborn.ender;5", },
+                    "VillagerGolem;true;tinkersreborn.molten_iron;18", "PigZombie;true;tinkersreborn.molten_gold;10",
+                    "Enderman;true;tinkersreborn.ender;5", },
                 "List of entity melting entries in the format 'entity;subtypes;fluid;amount'.")
             .getStringList();
 
