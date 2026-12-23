@@ -233,13 +233,13 @@ public class TinkersRebornSmeltery implements ITinkersRebornModule {
                 72,
                 true,
                 false));
-        TinkersRebornRegistry.registerBasinCasting(
+        TinkersRebornRegistry.registerTableCasting(
             new ItemStack(TinkersRebornTools.searedBrick),
             TinkersRebornTools.castIngot,
             TinkersRebornTools.stoneFluid,
             36);
 
-        TinkersRebornRegistry.registerBasinCasting(
+        TinkersRebornRegistry.registerTableCasting(
             new CastingRecipe(
                 new ItemStack(TinkersRebornTools.reinforcement),
                 RecipeMatch.of(TinkersRebornTools.largeplate.getNewPartWithMaterial(TinkersRebornTools.ironMaterial)),

@@ -51,6 +51,8 @@ public class TinkersRebornConfig {
     public static String fluidUnit;
 
     public static int naturalSlimeSpawn;
+    
+    public static String[] fluidForCast;
 
     public static boolean generateCopper;
     public static boolean generateTin;
@@ -185,7 +187,7 @@ public class TinkersRebornConfig {
                 "Mining Levels",
                 new String[] { "§7tile.stone.name", "§fmaterial.iron.name", "§4item.redstone.name",
                     "#5C1BBDtile.obsidian.name", "§9material.cobalt.name", "§5material.manyullyn.name" },
-                "Mining levels")
+                "Mining Levels")
             .getStringList();
         fluidUnit = config.get(GENERAL, "Fluid unit", "mB", "Only for display")
             .getString();
@@ -200,6 +202,13 @@ public class TinkersRebornConfig {
 
         naturalSlimeSpawn = config.get(GENERAL, "Blue Slime spawn chance", 1, "Set to 0 to disable")
             .getInt();
+
+        fluidForCast = config.get(
+                GENERAL,
+                "fluidForCast",
+                new String[] { "tinkersreborn.molten_gold;288", "tinkersreborn.molten_alubrass;288" },
+                "Fluid to make cast")
+            .getStringList();
 
         generateCopper = config.get(WORLD_GEN, "Generate Copper", true)
             .getBoolean();
@@ -461,8 +470,8 @@ public class TinkersRebornConfig {
             .get(
                 SMELTERY,
                 "entityMelting",
-                new String[] { "SnowMan;true;water;100", "Villager;true;molten_emerald;6",
-                    "VillagerGolem;true;molten_iron;18", "PigZombie;true;molten_gold;10", "Enderman;true;ender;5", },
+                new String[] { "SnowMan;true;water;100", "Villager;true;tinkersreborn.molten_emerald;6",
+                    "VillagerGolem;true;tinkersreborn.molten_iron;18", "PigZombie;true;tinkersreborn.molten_gold;10", "Enderman;true;tinkersreborn.ender;5", },
                 "List of entity melting entries in the format 'entity;subtypes;fluid;amount'.")
             .getStringList();
 

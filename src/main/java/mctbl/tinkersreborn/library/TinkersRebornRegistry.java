@@ -730,8 +730,27 @@ public class TinkersRebornRegistry implements ITinkersRebornModule {
     }
 
     public static void addFluidForCast() {
-        fluidForCast.add(new FluidStack(TinkersRebornTools.goldFluid, TinkersRebornMaterial.VALUE_Ingot * 2));
-        fluidForCast.add(new FluidStack(TinkersRebornTools.alubrassFluid, TinkersRebornMaterial.VALUE_Ingot * 2));
+        for (String entry : TinkersRebornConfig.fluidForCast) {
+            String[] parts = entry.split(";");
+            if (parts.length != 2) {
+                TinkersReborn.LOG.error("Invalid fluid for cast entry: {}", entry);
+                continue;
+            }
+            String fluidName = parts[0];
+            int amount;
+            try {
+                amount = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                TinkersReborn.LOG.error("Invalid fluid amount in fluid for cast entry: {}", entry);
+                continue;
+            }
+            Fluid fluid = FluidRegistry.getFluid(fluidName);
+            if (fluid == null) {
+                TinkersReborn.LOG.error("Fluid not found for cast: {}", fluidName);
+                continue;
+            }
+            fluidForCast.add(new FluidStack(fluid, amount));
+        }
     }
 
     /**
