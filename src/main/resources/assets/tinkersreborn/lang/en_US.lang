@@ -561,7 +561,7 @@ modifier.mending_moss.name=Mending Moss
 modifier.mending_moss.desc=§oIt's alive!§r\nPicked up XP is stored in the tool. It will slowly use up the XP to regenerate durability.
 modifier.mending_moss.extra=Stored XP: %d
 modifier.mending_moss.text=Some moss has grown on the worn out edges of your tool. Enchanting it with some XP causes it to fuse with the tool, restoring it gradually.
-modifier.mending_moss.effcet=Slowly repairs the tool over time
+modifier.mending_moss.effect=Slowly repairs the tool over time
 modifier.necrotic.name=Necrotic
 modifier.necrotic.desc=§oI feel so Alive!!§r\nHitting enemies returns health to you depending on damage dealt.
 modifier.necrotic.extra=Lifesteal: +%s
@@ -609,9 +609,11 @@ modifier.fins.effect=Projectiles ignore water\nLogical\nMakes sense
 modifier.harvestheight.name=Height++
 modifier.harvestheight.desc=§oExpand!§r\nIncreases the height of the area affected by your tool. The effect is tool specific.
 modifier.harvestheight.text=Have you ever wished your tool could affect a higher area? Now it can!
+modifier.harvestheight.effect=Increases vertical area of effect\nOnly affects blocks\nDoes not work on weapons
 modifier.harvestwidth.name=Width++
 modifier.harvestwidth.desc=§oExpand!§r\nIncreases the width of the area affected by your tool. The effect is tool specific.
 modifier.harvestwidth.text=Have you ever wished your tool could affect a wider area? Now it can!
+modifier.harvestwidth.effect=Increases horizontal area of effect\nOnly affects blocks\nDoes not work on weapons
 
 // aspect
 modifier.aspect.needFreeModifier=Need %s free modifier each time
@@ -620,6 +622,7 @@ modifier.aspect.category=Can apply to %s
 modifier.aspect.single=Single apply
 
 // GUI
+tinkersreborn.gui.general.hover=Hover over an entry for more information.
 tinkersreborn.gui.general.temperature.celsius=%s°C
 tinkersreborn.gui.general.temperature.kelvin=%sK
 tinkersreborn.gui.error=ERROR
@@ -642,6 +645,7 @@ tinkersreborn.gui.toolstation.traits.title=Traits
 tinkersreborn.gui.toolstation.components.title=Components
 tinkersreborn.gui.toolstation.noTraits=None :[
 
+tinkersreborn.gui.partcrafter.title=Part Builder
 tinkersreborn.gui.partcrafter.desc=Here you can craft tool parts to fulfill your tinkering fantasies.\n\nTo craft a part simply put its pattern into the left slot. The two remaining slots hold the material you want to craft your part out of.
 tinkersreborn.gui.partbuilder.material_value=Material Value: %s
 tinkersreborn.gui.partbuilder.material_cant_make=Material %s can't make %s
@@ -881,6 +885,10 @@ tinkersreborn.waila.dryingProgress=Drying Progress:
 
 // manuals
 tinkersreborn.manuals.unname=Unname
+tinkersreborn.manuals.button.tooltip.nextPage=Next Page
+tinkersreborn.manuals.button.tooltip.previousPage=Previous Page
+tinkersreborn.manuals.button.tooltip.backToJumpFrom=Back
+tinkersreborn.manuals.button.tooltip.homePage=Home Page
 tinkersreborn.manuals.recipetype.ShapedOreRecipe=Shaped Ore Recipe
 tinkersreborn.manuals.recipetype.ShapelessOreRecipe=Shapeless Ore Recipe
 tinkersreborn.manuals.recipetype.ShapedRecipes=Shaped Recipes
